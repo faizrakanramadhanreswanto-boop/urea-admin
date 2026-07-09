@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MulyaTani - Sistem Admin Inventaris</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons CDN -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light-mode">
+    <div class="app-container">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-wrapper">
+                    <div class="logo-icon">
+                        <i class="ph-fill ph-leaf"></i>
+                    </div>
+                    <span class="logo-text">Mulya<span>Tani</span></span>
+                </div>
+                <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup Sidebar">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active" data-target="dashboard-view" id="nav-dashboard">
+                            <i class="ph-bold ph-squares-four"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-target="inventory-view" id="nav-inventory">
+                            <i class="ph-bold ph-package"></i>
+                            <span>Inventaris Pupuk</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-target="form-view" id="nav-form">
+                            <i class="ph-bold ph-plus-circle"></i>
+                            <span>Tambah Produk</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-summary">
+                    <div class="avatar">AD</div>
+                    <div class="user-info">
+                        <p class="user-name">Admin Gudang</p>
+                        <p class="user-role">Super Pengelola</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            
+            <!-- HEADER -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="menu-toggle-btn" id="menuToggleBtn" aria-label="Buka Menu">
+                        <i class="ph ph-list"></i>
+                    </button>
+                    <div class="breadcrumb">
+                        <span class="parent-path">MulyaTani</span>
+                        <span class="separator">/</span>
+                        <span class="current-path" id="breadcrumb-current">Dashboard</span>
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <!-- Dark Mode Toggle -->
+                    <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="Ubah Tema" title="Ubah Tema">
+                        <i class="ph-bold ph-sun theme-icon-light"></i>
+                        <i class="ph-bold ph-moon theme-icon-dark"></i>
+                    </button>
+                    
+                    <div class="notification-bell" id="notifBtn" title="Notifikasi Stok">
+                        <i class="ph-bold ph-bell"></i>
+                        <span class="badge status-danger hidden" id="low-stock-count-badge">0</span>
+                        
+                        <!-- Dropdown Notif -->
+                        <div class="notif-dropdown hidden" id="notifDropdown">
+                            <div class="notif-header">
+                                <h3>Pemberitahuan Stok</h3>
+                                <button class="clear-notif-btn" id="clearNotifBtn">Tutup</button>
+                            </div>
+                            <div class="notif-list" id="notifList">
+                                <div class="notif-empty">
+                                    <i class="ph ph-check-circle"></i>
+                                    <p>Semua stok aman dan terkendali.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <span class="divider"></span>
+                    
+                    <div class="user-profile-trigger">
+                        <span class="profile-name">Halo, Admin</span>
+                        <div class="avatar-small">AD</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DYNAMIC VIEWS CONTAINER -->
+            <div class="content-body">
+                
+                <!-- VIEW 1: DASHBOARD -->
+                <section id="dashboard-view" class="view-panel active">
+                    <div class="view-header">
+                        <div class="view-title-wrapper">
+                            <h1>Ringkasan Gudang</h1>
+                            <p class="view-subtitle">Status terkini inventaris dan stok pupuk Anda.</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="app.navigateTo('form-view')">
+                            <i class="ph ph-plus-circle"></i>
+                            <span>Tambah Produk Baru</span>
+                        </button>
+                    </div>
+
+                    <!-- STATISTICS CARDS -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon-wrapper primary">
+                                <i class="ph-fill ph-package"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total Produk</span>
+                                <h2 class="stat-value" id="stat-total-products">0</h2>
+                                <span class="stat-desc">Kategori pupuk terdaftar</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon-wrapper info">
+                                <i class="ph-fill ph-warehouse"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total Stok Fisik</span>
+                                <h2 class="stat-value" id="stat-total-stock">0</h2>
+                                <span class="stat-desc">Total semua kuantitas</span>
+                            </div>
+                        </div>
+                        <div class="stat-card danger-alert-card" id="stat-low-stock-card">
+                            <div class="stat-icon-wrapper danger">
+                                <i class="ph-fill ph-warning-octagon"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Stok Kritis</span>
+                                <h2 class="stat-value" id="stat-low-stock">0</h2>
+                                <span class="stat-desc" id="stat-low-stock-desc">Semua produk dalam batas aman</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon-wrapper success">
+                                <i class="ph-fill ph-currency-circle-dollar"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Estimasi Nilai Aset</span>
+                                <h2 class="stat-value" id="stat-total-value">Rp 0</h2>
+                                <span class="stat-desc">Berdasarkan Harga Modal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ALERT BANNER FOR LOW STOCK (DYNAMIC) -->
+                    <div class="alert-banner-container hidden" id="low-stock-banner">
+                        <div class="alert-banner">
+                            <div class="alert-banner-left">
+                                <i class="ph-bold ph-shield-warning"></i>
+                                <div>
+                                    <h4>Peringatan Stok Kritis!</h4>
+                                    <p>Terdapat beberapa produk dengan kuantitas di bawah batas stok minimum. Segera lakukan pemesanan ulang.</p>
+                                </div>
+                            </div>
+                            <button class="btn btn-warning btn-sm" onclick="app.filterLowStockInInventory()">
+                                Lihat Detail Produk
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- DASHBOARD CHARTS & QUICK SUMMARY -->
+                    <div class="dashboard-charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Distribusi Kategori Pupuk</h3>
+                                <p>Persentase jenis pupuk di gudang</p>
+                            </div>
+                            <div class="chart-body">
+                                <div class="chart-container">
+                                    <canvas id="categoryChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Nilai Stok per Kategori</h3>
+                                <p>Total nilai modal berdasarkan kategori</p>
+                            </div>
+                            <div class="chart-body">
+                                <div class="chart-container">
+                                    <canvas id="stockValueChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: INVENTORY LIST -->
+                <section id="inventory-view" class="view-panel">
+                    <div class="view-header">
+                        <div class="view-title-wrapper">
+                            <h1>Daftar Inventaris Pupuk</h1>
+                            <p class="view-subtitle">Kelola dan pantau stok seluruh produk pupuk.</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="app.navigateTo('form-view')">
+                            <i class="ph ph-plus-circle"></i>
+                            <span>Tambah Produk</span>
+                        </button>
+                    </div>
+
+                    <!-- FILTERS & SEARCH BAR -->
+                    <div class="filter-bar">
+                        <div class="search-input-wrapper">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <input type="text" id="inventory-search" placeholder="Cari Nama Pupuk atau SKU..." aria-label="Cari inventaris">
+                        </div>
+                        
+                        <div class="filter-actions">
+                            <div class="select-wrapper">
+                                <select id="filter-category" aria-label="Filter berdasarkan Kategori">
+                                    <option value="">Semua Kategori</option>
+                                    <option value="Organik">Organik</option>
+                                    <option value="Kimia/Anorganik">Kimia/Anorganik</option>
+                                    <option value="Cair">Cair</option>
+                                    <option value="Mikroba">Mikroba</option>
+                                </select>
+                            </div>
+                            
+                            <div class="select-wrapper">
+                                <select id="filter-stock-status" aria-label="Filter berdasarkan Status Stok">
+                                    <option value="">Semua Status Stok</option>
+                                    <option value="aman">Stok Aman</option>
+                                    <option value="kritis">Stok Kritis (Bawah Batas Min)</option>
+                                    <option value="habis">Stok Habis</option>
+                                </select>
+                            </div>
+
+                            <button class="btn btn-secondary-outline" id="btn-reset-filters" title="Reset Filter">
+                                <i class="ph ph-arrow-counter-clockwise"></i>
+                                <span>Reset</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- INVENTORY TABLE CONTAINER -->
+                    <div class="table-container">
+                        <table class="inventory-table" id="inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>Gambar</th>
+                                    <th>Produk & SKU</th>
+                                    <th>Kategori & Brand</th>
+                                    <th>Stok Saat Ini</th>
+                                    <th>Spesifikasi & Nutrisi</th>
+                                    <th>Harga Modal / Jual</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-table-body">
+                                <!-- Dynamic rows from JS -->
+                            </tbody>
+                        </table>
+                        
+                        <div class="table-empty hidden" id="table-empty-state">
+                            <i class="ph ph-package"></i>
+                            <h4>Tidak ada produk ditemukan</h4>
+                            <p>Coba ubah kata kunci pencarian atau filter Anda.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: MULTI-STEP FORM -->
+                <section id="form-view" class="view-panel">
+                    <div class="view-header">
+                        <div class="view-title-wrapper">
+                            <h1 id="form-view-title">Input Inventaris Pupuk</h1>
+                            <p class="view-subtitle" id="form-view-subtitle">Lengkapi detail data produk pupuk di bawah ini dengan akurat.</p>
+                        </div>
+                        <button class="btn btn-secondary-outline" onclick="app.cancelForm()">
+                            Batal
+                        </button>
+                    </div>
+
+                    <!-- STEP INDICATORS -->
+                    <div class="stepper">
+                        <div class="step active" data-step="1">
+                            <div class="step-num">1</div>
+                            <span class="step-label">Identitas & Kategori</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" data-step="2">
+                            <div class="step-num">2</div>
+                            <span class="step-label">Spesifikasi Teknis</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" data-step="3">
+                            <div class="step-num">3</div>
+                            <span class="step-label">Manajemen Stok & Komersial</span>
+                        </div>
+                    </div>
+
+                    <!-- THE FORM -->
+                    <form id="fertilizer-form" class="multi-step-form" novalidate>
+                        <!-- Form Hidden ID for editing -->
+                        <input type="hidden" id="form-product-id" value="">
+
+                        <!-- STEP 1: IDENTITAS & KATEGORI -->
+                        <div class="form-step-content active" data-step-content="1">
+                            <div class="card form-card">
+                                <h3 class="form-section-title">
+                                    <i class="ph-bold ph-identification-card"></i>
+                                    Identitas Produk
+                                </h3>
+                                
+                                <div class="form-grid">
+                                    <!-- Nama Pupuk -->
+                                    <div class="form-group col-span-2">
+                                        <label for="nama-pupuk">Nama Pupuk <span class="required">*</span></label>
+                                        <input type="text" id="nama-pupuk" placeholder="Contoh: Pupuk NPK Mutiara 16-16-16" required>
+                                        <span class="error-message" id="error-nama-pupuk">Nama pupuk wajib diisi</span>
+                                    </div>
+                                    
+                                    <!-- SKU/Kode Produk -->
+                                    <div class="form-group">
+                                        <label for="sku-produk">SKU / Kode Produk <span class="required">*</span></label>
+                                        <div class="input-with-action">
+                                            <input type="text" id="sku-produk" placeholder="Contoh: PUK-NPK-001" style="text-transform: uppercase;" required>
+                                            <button type="button" class="btn btn-secondary-outline btn-sm" id="btn-generate-sku" title="Buat SKU Otomatis">
+                                                Generate
+                                            </button>
+                                        </div>
+                                        <span class="error-message" id="error-sku-produk">SKU wajib diisi</span>
+                                    </div>
+
+                                    <!-- Kategori Pupuk -->
+                                    <div class="form-group">
+                                        <label for="kategori-pupuk">Kategori Pupuk <span class="required">*</span></label>
+                                        <div class="select-wrapper">
+                                            <select id="kategori-pupuk" required>
+                                                <option value="" disabled selected>Pilih Kategori...</option>
+                                                <option value="Organik">Organik</option>
+                                                <option value="Kimia/Anorganik">Kimia/Anorganik</option>
+                                                <option value="Cair">Cair</option>
+                                                <option value="Mikroba">Mikroba</option>
+                                            </select>
+                                        </div>
+                                        <span class="error-message" id="error-kategori-pupuk">Pilih kategori pupuk</span>
+                                    </div>
+
+                                    <!-- Produsen/Brand -->
+                                    <div class="form-group col-span-2">
+                                        <label for="produsen-brand">Produsen / Brand <span class="required">*</span></label>
+                                        <div class="select-wrapper">
+                                            <select id="produsen-brand" required>
+                                                <option value="" disabled selected>Pilih Produsen/Brand...</option>
+                                                <option value="Meroke Tetap Jaya">Meroke Tetap Jaya</option>
+                                                <option value="Pupuk Kaltim">Pupuk Kaltim</option>
+                                                <option value="Petrokimia Gresik">Petrokimia Gresik</option>
+                                                <option value="Yara International">Yara International</option>
+                                                <option value="DGW (Dharma Guna Wibawa)">DGW (Dharma Guna Wibawa)</option>
+                                                <option value="Saptasari">Saptasari</option>
+                                                <option value="Lainnya">Lainnya / Produsen Lokal</option>
+                                            </select>
+                                        </div>
+                                        <!-- Custom produsen if Lainnya is selected -->
+                                        <input type="text" id="custom-brand" class="hidden mt-2" placeholder="Masukkan nama produsen baru...">
+                                        <span class="error-message" id="error-produsen-brand">Pilih produsen atau merk pupuk</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- STEP 2: SPESIFIKASI TEKNIS -->
+                        <div class="form-step-content" data-step-content="2">
+                            <div class="card form-card">
+                                <h3 class="form-section-title">
+                                    <i class="ph-bold ph-atom"></i>
+                                    Komposisi Nutrisi & Karakteristik
+                                </h3>
+                                
+                                <div class="form-grid">
+                                    <!-- NPK Nutritions Grid -->
+                                    <div class="form-group col-span-2">
+                                        <label>Komposisi Nutrisi Utama (%)</label>
+                                        <div class="npk-grid">
+                                            <div class="npk-input-wrapper">
+                                                <span class="npk-badge n">N</span>
+                                                <input type="number" id="nutrisi-n" placeholder="0" min="0" max="100" step="0.1" aria-label="Nitrogen">
+                                                <span class="npk-suffix">%</span>
+                                            </div>
+                                            <div class="npk-input-wrapper">
+                                                <span class="npk-badge p">P</span>
+                                                <input type="number" id="nutrisi-p" placeholder="0" min="0" max="100" step="0.1" aria-label="Fosfor">
+                                                <span class="npk-suffix">%</span>
+                                            </div>
+                                            <div class="npk-input-wrapper">
+                                                <span class="npk-badge k">K</span>
+                                                <input type="number" id="nutrisi-k" placeholder="0" min="0" max="100" step="0.1" aria-label="Kalium">
+                                                <span class="npk-suffix">%</span>
+                                            </div>
+                                        </div>
+                                        <span class="input-helper">Opsional. Masukkan persentase kandungan Nitrogen (N), Fosfor (P), dan Kalium (K). Rentang 0-100%.</span>
+                                        <span class="error-message" id="error-nutrisi">Kandungan nutrisi harus antara 0% dan 100%</span>
+                                    </div>
+
+                                    <!-- Bentuk Pupuk -->
+                                    <div class="form-group col-span-2">
+                                        <label>Bentuk Fisik Pupuk <span class="required">*</span></label>
+                                        <div class="radio-tile-group">
+                                            <label class="radio-tile-label">
+                                                <input type="radio" name="bentuk-pupuk" value="Butiran (Granule)" checked>
+                                                <div class="radio-tile">
+                                                    <i class="ph ph-dots-nine"></i>
+                                                    <span>Butiran (Granule)</span>
+                                                </div>
+                                            </label>
+                                            <label class="radio-tile-label">
+                                                <input type="radio" name="bentuk-pupuk" value="Bubuk">
+                                                <div class="radio-tile">
+                                                    <i class="ph ph-grains"></i>
+                                                    <span>Bubuk</span>
+                                                </div>
+                                            </label>
+                                            <label class="radio-tile-label">
+                                                <input type="radio" name="bentuk-pupuk" value="Cair">
+                                                <div class="radio-tile">
+                                                    <i class="ph ph-drop"></i>
+                                                    <span>Cair</span>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tanaman Sasaran (Tags / Chips Multi-select) -->
+                                    <div class="form-group col-span-2">
+                                        <label>Tanaman Sasaran <span class="required">*</span></label>
+                                        <div class="chips-container" id="target-plants-container">
+                                            <!-- Interactive Chips will be rendered here -->
+                                        </div>
+                                        <div class="chips-input-wrapper">
+                                            <input type="text" id="new-target-plant-input" placeholder="Ketik jenis tanaman lainnya lalu tekan Enter...">
+                                            <button type="button" class="btn btn-secondary-outline btn-sm" id="btn-add-target-plant">Tambah</button>
+                                        </div>
+                                        <span class="input-helper">Klik tanaman yang disarankan untuk memilih. Admin juga dapat mengetik tanaman baru secara manual.</span>
+                                        <span class="error-message" id="error-tanaman-sasaran">Pilih minimal satu tanaman sasaran</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- STEP 3: MANAJEMEN STOK & KOMERSIAL -->
+                        <div class="form-step-content" data-step-content="3">
+                            <div class="card form-card">
+                                <h3 class="form-section-title">
+                                    <i class="ph-bold ph-coins"></i>
+                                    Stok, Harga & Berkas Media
+                                </h3>
+                                
+                                <div class="form-grid">
+                                    <!-- Harga Modal -->
+                                    <div class="form-group">
+                                        <label for="harga-modal">Harga Modal (Per Satuan) <span class="required">*</span></label>
+                                        <div class="input-prefix-wrapper">
+                                            <span class="input-prefix">Rp</span>
+                                            <input type="text" id="harga-modal" placeholder="0" required>
+                                        </div>
+                                        <span class="error-message" id="error-harga-modal">Harga modal wajib diisi dengan benar</span>
+                                    </div>
+
+                                    <!-- Harga Jual -->
+                                    <div class="form-group">
+                                        <label for="harga-jual">Harga Jual (Per Satuan) <span class="required">*</span></label>
+                                        <div class="input-prefix-wrapper">
+                                            <span class="input-prefix">Rp</span>
+                                            <input type="text" id="harga-jual" placeholder="0" required>
+                                        </div>
+                                        <span class="error-message" id="error-harga-jual">Harga jual wajib diisi dan harus lebih besar dari harga modal</span>
+                                    </div>
+
+                                    <!-- Stok Awal -->
+                                    <div class="form-group">
+                                        <label for="stok-awal">Stok Awal <span class="required">*</span></label>
+                                        <input type="number" id="stok-awal" placeholder="0" min="0" required>
+                                        <span class="error-message" id="error-stok-awal">Masukkan stok awal (minimal 0)</span>
+                                    </div>
+
+                                    <!-- Satuan Ukur -->
+                                    <div class="form-group">
+                                        <label for="satuan-ukur">Satuan Ukur <span class="required">*</span></label>
+                                        <div class="select-wrapper">
+                                            <select id="satuan-ukur" required>
+                                                <option value="" disabled selected>Pilih Satuan...</option>
+                                                <option value="Kg">Kg (Kilogram)</option>
+                                                <option value="Gram">Gram</option>
+                                                <option value="Liter">Liter</option>
+                                                <option value="Botol">Botol</option>
+                                                <option value="Karung">Karung</option>
+                                            </select>
+                                        </div>
+                                        <span class="error-message" id="error-satuan-ukur">Pilih satuan ukur</span>
+                                    </div>
+
+                                    <!-- Batas Stok Minimum -->
+                                    <div class="form-group col-span-2">
+                                        <label for="stok-minimum">Batas Stok Minimum <span class="required">*</span></label>
+                                        <input type="number" id="stok-minimum" placeholder="Contoh: 10 (Sistem akan memberi peringatan jika stok di bawah ini)" min="0" required>
+                                        <span class="error-message" id="error-stok-minimum">Masukkan batas stok minimum (minimal 0)</span>
+                                    </div>
+
+                                    <!-- Gambar Produk -->
+                                    <div class="form-group col-span-2">
+                                        <label>Gambar Produk</label>
+                                        <div class="upload-dropzone" id="uploadDropzone">
+                                            <input type="file" id="file-gambar" accept="image/png, image/jpeg, image/jpg" class="hidden">
+                                            
+                                            <!-- Dropzone default content -->
+                                            <div class="dropzone-prompt" id="dropzonePrompt">
+                                                <i class="ph ph-cloud-arrow-up dropzone-icon"></i>
+                                                <p class="dropzone-text">Seret & letakkan berkas gambar di sini, atau <span>klik untuk memilih</span></p>
+                                                <span class="dropzone-helper">Format: JPG, JPEG, PNG (Maks. 2MB)</span>
+                                            </div>
+                                            
+                                            <!-- Dropzone preview content -->
+                                            <div class="dropzone-preview hidden" id="dropzonePreview">
+                                                <img src="" alt="Preview Gambar Pupuk" id="img-preview">
+                                                <div class="preview-info">
+                                                    <span id="preview-filename">nama_berkas.png</span>
+                                                    <span id="preview-filesize">0 KB</span>
+                                                    <button type="button" class="btn btn-danger-outline btn-xs" id="btn-remove-image">
+                                                        <i class="ph ph-trash"></i> Hapus Gambar
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span class="error-message" id="error-file-gambar">Ukuran gambar tidak boleh melebihi 2MB dan harus format JPG/PNG</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FORM BUTTON NAVIGATION -->
+                        <div class="form-nav">
+                            <button type="button" class="btn btn-secondary-outline hidden" id="btn-prev-step">
+                                <i class="ph ph-arrow-left"></i> Kembali
+                            </button>
+                            <button type="button" class="btn btn-primary" id="btn-next-step">
+                                Lanjut <i class="ph ph-arrow-right"></i>
+                            </button>
+                            <button type="submit" class="btn btn-success hidden" id="btn-submit-form">
+                                <i class="ph ph-floppy-disk"></i> Simpan Inventaris
+                            </button>
+                        </div>
+                    </form>
+                </section>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>

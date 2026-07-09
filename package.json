@@ -1,0 +1,13 @@
+{
+  "name": "mulya-tani-admin",
+  "version": "1.0.0",
+  "description": "Sistem Admin Inventaris Mulya Tani Profesional",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx http-server -p 3000 -o"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
